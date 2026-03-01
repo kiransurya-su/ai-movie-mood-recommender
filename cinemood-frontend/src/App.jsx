@@ -11,6 +11,8 @@ function App() {
   const [movies, setMovies] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [aiMode, setAiMode] = useState(false)
+  const [confidenceScore, setConfidenceScore] = useState(null)
 
   // Map emotions to gradient presets
   const updateBackground = (selectedMood) => {
@@ -66,13 +68,40 @@ function App() {
     setLoading(true);
     setError(null);
     setMovies([]);
+    setAiMode(false);
+    setConfidenceScore(null);
 
     updateBackground(selectedMood);
 
     try {
-      const data = await fetchRecommendations(selectedMood);
+      const data = await fetchRecommendations({ mood: selectedMood });
       if (data.success && data.recommendations) {
         setMovies(data.recommendations);
+      } else {
+        throw new Error(data.message || 'Failed to fetch recommendations.');
+      }
+    } catch (err) {
+      setError(err.message || 'An unexpected error occurred while communicating with the engine.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTextSubmit = async (text) => {
+    setLoading(true);
+    setError(null);
+    setMovies([]);
+    setAiMode(true);
+    setMood(null);
+    setConfidenceScore(null);
+
+    try {
+      const data = await fetchRecommendations({ text });
+      if (data.success && data.recommendations) {
+        setMovies(data.recommendations);
+        setMood(data.mood);
+        setConfidenceScore(data.confidence);
+        updateBackground(data.mood);
       } else {
         throw new Error(data.message || 'Failed to fetch recommendations.');
       }
@@ -94,15 +123,22 @@ function App() {
         <MoodSelector
           currentMood={mood}
           onSelectMood={handleSelectMood}
+          onTextSubmit={handleTextSubmit}
           isLoading={loading}
+          aiMode={aiMode}
         />
 
         {loading && <Loader />}
 
-        {error && <ErrorMessage message={error} onRetry={() => handleSelectMood(mood)} />}
+        {error && <ErrorMessage message={error} onRetry={() => handleSelectMood(mood || 'happy')} />}
 
         {!loading && !error && movies.length > 0 && (
-          <MovieGrid movies={movies} currentMood={mood} />
+          <MovieGrid
+            movies={movies}
+            currentMood={mood}
+            aiMode={aiMode}
+            confidenceScore={confidenceScore}
+          />
         )}
       </main>
     </div>
