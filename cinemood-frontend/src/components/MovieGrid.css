@@ -1,0 +1,32 @@
+.movie-grid-container {
+    width: 100%;
+    animation: fadeIn 0.8s ease-out;
+    margin-top: 2rem;
+}
+
+.movie-grid-title {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2rem;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .movie-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1rem;
+    }
+
+    .movie-grid-title {
+        font-size: 1.25rem;
+    }
+}
