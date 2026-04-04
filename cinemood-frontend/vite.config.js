@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8000', // Matches the backend .env port
+        target: 'http://localhost:5005', // Matches the backend port
         changeOrigin: true,
         secure: false,
       },
